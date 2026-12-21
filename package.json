@@ -1,0 +1,15 @@
+{
+  "name": "open-captions",
+  "version": "0.1.0",
+  "description": "Offline, private live captions for code-mixed Indian speech. First slice: platform-neutral caption core.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.js examples/sample-results.json --glossary examples/glossary.json --live"
+  }
+}
