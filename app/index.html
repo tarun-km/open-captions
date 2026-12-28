@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- connect-src 'self': the browser itself blocks this page from sending anything to another site. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Bolo-Caption</title>
+  <meta name="description" content="Private live captions for Hindi and Hinglish, without internet.">
+  <meta name="theme-color" content="#0e1110">
+  <link rel="icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip"></a>
+
+  <nav class="nav" data-t-label="nav">
+    <span class="brand" data-t="appName"></span>
+    <button type="button" data-go="captions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span data-t="navCaptions"></span></button>
+    <button type="button" data-go="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span data-t="navSaved"></span></button>
+    <button type="button" data-go="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.6 14h6.8M17 9v8M13.5 13h7"/></svg><span data-t="navWords"></span></button>
+    <button type="button" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg><span data-t="navSettings"></span></button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section data-view="captions" class="captions">
+      <div class="intro" id="intro">
+        <h1 data-t="captionsTitle" tabindex="-1"></h1>
+        <p data-t="captionsIntro"></p>
+        <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/></svg><span data-t="privacy"></span></p>
+      </div>
+      <h1 class="sr-only" id="run-title" data-t="captionLog" tabindex="-1" hidden></h1>
+      <div class="scroller" id="scroller" tabindex="0" role="group" data-t-label="captionLog" hidden>
+        <div role="log" aria-live="polite" data-t-label="captionLog"><ol class="lines" id="lines"></ol></div>
+        <p class="partial" id="partial" aria-hidden="true"></p>
+      </div>
+      <div class="dock">
+        <button type="button" class="latest" id="latest" data-t="latest" hidden></button>
+        <div class="now" id="now" hidden>
+          <p class="status" id="status"></p>
+          <div class="level" id="level" aria-hidden="true"></div>
+          <progress id="progress" max="1" value="0" data-t-label="fileProgress" hidden></progress>
+        </div>
+        <div class="controls">
+          <button type="button" class="round" id="smaller" data-t-label="smaller"><span aria-hidden="true" class="a-small">A</span></button>
+          <button type="button" class="main-action" id="toggle"></button>
+          <button type="button" class="round" id="larger" data-t-label="larger"><span aria-hidden="true" class="a-large">A</span></button>
+        </div>
+        <div class="more" id="more">
+          <button type="button" class="quiet" id="open-file" data-t="openFile"></button>
+          <button type="button" class="quiet" id="demo" data-t="demo"></button>
+          <input type="file" id="file" accept="audio/*,video/mp4,.opus,.ogg,.m4a" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="saved" class="page" hidden>
+      <h1 data-t="savedTitle" tabindex="-1"></h1>
+      <ul class="cards" id="saved-list"></ul>
+      <p class="empty" id="saved-empty" data-t="savedEmpty"></p>
+    </section>
+
+    <section data-view="transcript" class="page" hidden>
+      <button type="button" class="quiet back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span data-t="back"></span></button>
+      <h1 id="transcript-title" tabindex="-1"></h1>
+      <p class="meta" id="transcript-meta"></p>
+      <div class="actions" id="transcript-actions">
+        <button type="button" id="copy" data-t="copy"></button>
+        <button type="button" id="share" data-t="share"></button>
+        <button type="button" id="save-text" data-t="downloadText"></button>
+        <button type="button" id="save-srt" data-t="downloadSrt"></button>
+        <button type="button" class="danger" id="delete" data-t="delete"></button>
+      </div>
+      <ol class="lines" id="transcript-lines"></ol>
+    </section>
+
+    <section data-view="words" class="page" hidden>
+      <h1 data-t="wordsTitle" tabindex="-1"></h1>
+      <p data-t="wordsIntro"></p>
+      <form class="add-word" id="add-word" novalidate>
+        <label for="heard" data-t="heard"></label>
+        <input id="heard" autocomplete="off" aria-describedby="heard-hint word-error">
+        <p class="hint" id="heard-hint" data-t="heardHint"></p>
+        <label for="written" data-t="written"></label>
+        <input id="written" autocomplete="off" aria-describedby="written-hint word-error">
+        <p class="hint" id="written-hint" data-t="writtenHint"></p>
+        <p class="error" id="word-error" role="alert"></p>
+        <button class="solid" data-t="addWord"></button>
+      </form>
+      <h2 data-t="yourWords"></h2>
+      <ul class="word-list" id="word-list"></ul>
+      <p class="empty" id="words-empty" data-t="wordsEmpty"></p>
+      <h2 data-t="packs"></h2>
+      <p data-t="packsHint"></p>
+      <div class="switches" id="packs"></div>
+    </section>
+
+    <section data-view="settings" class="page" hidden>
+      <h1 data-t="settingsTitle" tabindex="-1"></h1>
+      <form id="settings">
+        <fieldset><legend data-t="textSize"></legend>
+          <div class="size-row">
+            <input type="range" id="text-size" min="0" step="1" data-t-label="textSize">
+          </div>
+          <p class="preview" data-t="preview"></p>
+        </fieldset>
+        <fieldset data-setting="theme"><legend data-t="theme"></legend><div class="choices"></div></fieldset>
+        <fieldset data-setting="script"><legend data-t="script"></legend><div class="choices"></div></fieldset>
+        <fieldset data-setting="people" aria-describedby="people-hint"><legend data-t="people"></legend><div class="choices compact"></div>
+          <p class="hint" id="people-hint" data-t="peopleHint"></p></fieldset>
+        <fieldset data-setting="language" aria-describedby="language-hint"><legend data-t="language"></legend><div class="choices"></div>
+          <p class="hint" id="language-hint" data-t="languageHint"></p></fieldset>
+        <label class="switch"><input type="checkbox" role="switch" id="keep"><span data-t="keepTranscripts"></span></label>
+      </form>
+      <h2 data-t="about"></h2>
+      <ul class="facts">
+        <li data-t="aboutErrors"></li><li data-t="aboutLanguages"></li><li data-t="aboutConsent"></li><li data-t="aboutTesting"></li>
+      </ul>
+      <button type="button" class="danger" id="delete-all" data-t="deleteAll"></button>
+    </section>
+  </main>
+
+  <p class="toast" id="toast" role="status"></p>
+
+  <dialog id="fix" aria-labelledby="fix-title">
+    <form method="dialog" id="fix-form">
+      <h1 id="fix-title" data-t="fixTitle"></h1>
+      <fieldset id="fix-people"><legend data-t="whoSpoke"></legend><div class="choices"></div></fieldset>
+      <div id="fix-name-row"><label for="fix-name" data-t="personName"></label><input id="fix-name" autocomplete="off"></div>
+      <fieldset><legend data-t="whichWord"></legend><div class="chips" id="fix-words"></div></fieldset>
+      <div id="fix-word-row" hidden>
+        <label for="fix-word" data-t="shouldBe"></label><input id="fix-word" autocomplete="off">
+        <label class="switch"><input type="checkbox" role="switch" id="fix-remember" checked><span data-t="remember"></span></label>
+      </div>
+      <div class="dialog-actions"><button type="submit" value="cancel" formnovalidate data-t="cancel" autofocus></button><button type="submit" value="save" class="solid" data-t="save"></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog">
+      <h1 id="confirm-title"></h1>
+      <p id="confirm-body"></p>
+      <div class="dialog-actions"><button value="cancel" data-t="keep" autofocus></button><button value="yes" class="danger" data-t="delete"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

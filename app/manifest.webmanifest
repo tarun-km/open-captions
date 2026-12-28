@@ -1,0 +1,11 @@
+{
+  "name": "Bolo-Caption",
+  "short_name": "Bolo-Caption",
+  "description": "Private live captions for Hindi and Hinglish, without internet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1110",
+  "theme_color": "#0e1110",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
