@@ -1,6 +1,6 @@
 # First slice: caption core
 
-Status: working, platform-neutral core. Not yet an Android app and not yet a speech recogniser.
+> Superseded by the [MVP](../README.md#run-the-mvp), which adds a real offline recogniser, the microphone and an app on top of this core. Kept because it documents the command-line runner and the result shape. The "Not in this slice" and "Next steps" lists below are history.
 
 ## What it does
 

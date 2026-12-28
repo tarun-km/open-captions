@@ -4,7 +4,80 @@
 
 Part of the **[Open-Source Arena](https://github.com/tarun-km/opensource-arena)**: free, open-source tools that help disabled people live independently. Read [why this exists](ABOUT.md).
 
-Status: **Build**: a real gap remains, and this project designs and builds the answer.
+Status: **MVP** on the `mvp-v1` branch. It captions Hindi and Hinglish speech offline in a browser. It has **not been tested with Deaf or hard-of-hearing people**, or on a low-end phone.
+
+| Live captions | Fix a mistake | Saved captions | Bright, Hindi app text (draft) |
+|---|---|---|---|
+| ![Captions for two people, with English words in English letters](docs/screenshots/02-captions.png) | ![Choosing who spoke and correcting a word](docs/screenshots/03-fix.png) | ![A saved meeting with names, copy and download](docs/screenshots/05-transcript.png) | ![Large captions on white in Roman letters](docs/screenshots/08-bright-hindi.png) |
+
+More screens: [home](docs/screenshots/01-home.png), [saved list](docs/screenshots/04-saved.png), [your words](docs/screenshots/06-words.png), [settings](docs/screenshots/07-settings.png), [computer](docs/screenshots/09-computer.png).
+
+## Run the MVP
+
+You need [Node.js](https://nodejs.org) 20 or newer and Chrome or Edge.
+
+```powershell
+npm run setup
+```
+
+```powershell
+npm start
+```
+
+Then open <http://localhost:8080>. `setup` downloads the speech engine and the Hindi model once (about 47 MB, checked against fixed SHA-256 hashes). After that, nothing needs the internet. "Watch a demo" works even without `setup`.
+
+To try it on an Android phone, connect it by USB with debugging on, run `adb reverse tcp:8080 tcp:8080`, and open the same address in Chrome on the phone. Browsers only allow the microphone on `localhost` or `https`.
+
+Checks:
+
+```powershell
+npm test
+```
+
+```powershell
+npm install; npm run check
+```
+
+`npm test` covers the core logic. `npm run check` drives the app in Chrome: main journeys, accessibility rules (axe), and use with the server switched off. `npm run evaluate` measures accuracy on public recordings.
+
+### What works
+
+- Live captions from the microphone, fully offline, for Hindi and Hindi mixed with English
+- English words shown in English letters, or everything in Roman or Devanagari
+- A guess at who is speaking, for up to 4 people, which you can correct and name
+- A dotted line under words the engine is unsure of
+- Fixing a word once and having it remembered; word lists for science, bank, office and health
+- Captions for audio files (up to 100 MB)
+- Saving on the device, copying, sharing, and text or SRT download
+- Six text sizes, dark and bright colours, a sound-level bar, and warnings when no sound arrives or captions run late
+- English and Hindi app text, all in [app/strings.js](app/strings.js)
+
+### What is mock or draft
+
+- "Watch a demo", the two sample transcripts and the two sample words are made up
+- The Hindi app text, the English-word table and the subject word lists are **DRAFT**, not checked by a reviewer
+
+### What is not built yet
+
+- English on its own: the model expects Hindi, with or without English words
+- Tamil, Bengali and Marathi: the engine has no model for them
+- An Android app, opening a voice note from WhatsApp's share menu, and captions while the screen is off
+- A trained speaker model, and the optional cloud mode
+
+### How accurate it is
+
+Measured in Chrome on a computer, on [public recordings](docs/mvp/04-measurements.md):
+
+| | Result |
+|---|---|
+| Words wrong, clearly read Hindi | 20% |
+| Words wrong, Hinglish tutorials | 43%, partly because many transcripts in that set do not match their audio |
+| Underlined words that really were wrong | 74% |
+| Speaker guessed right, two people | 88% of lines, clean audio |
+
+Expect more mistakes in a noisy room or far from the speaker. Do not rely on it for medical, legal or emergency matters. It has not been compared with Live Transcribe.
+
+Design notes: [problem](docs/mvp/01-problem.md), [landscape](docs/mvp/02-landscape.md), [solution](docs/mvp/03-solution.md), [measurements](docs/mvp/04-measurements.md).
 
 ## At a glance
 
@@ -128,8 +201,10 @@ Everyone is welcome: fork this repo, create your own branch, and send a pull req
 
 ## Disclaimer
 
-This project is at the research and design stage. The problem statements were researched with AI-assisted web research; unsourced entries and verdicts about existing tools are researcher judgement and may be wrong. It is not a medical device or an emergency service, and nothing here should be relied on for health or safety until it has been tested with real users and qualified professionals. Product names mentioned belong to their owners. Full disclaimer: [ABOUT.md](ABOUT.md#disclaimer-these-projects-belong-to-everyone).
+This project is an early MVP that has not been tested with disabled users. The problem statements were researched with AI-assisted web research; unsourced entries and verdicts about existing tools are researcher judgement and may be wrong. It is not a medical device or an emergency service, and nothing here should be relied on for health or safety until it has been tested with real users and qualified professionals. Product names mentioned belong to their owners. Full disclaimer: [ABOUT.md](ABOUT.md#disclaimer-these-projects-belong-to-everyone).
 
 ## Licence
 
 [MIT](LICENSE). Free for everyone, forever.
+
+Bundled: the Anek Devanagari font, [SIL Open Font License](app/fonts/LICENSE). Downloaded by `npm run setup`: [vosk-browser](https://github.com/ccoreilly/vosk-browser) and the [vosk-model-small-hi-0.22](https://alphacephei.com/vosk/models) model, both Apache-2.0.
