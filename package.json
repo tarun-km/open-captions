@@ -1,15 +1,23 @@
 {
   "name": "open-captions",
-  "version": "0.1.0",
-  "description": "Offline, private live captions for code-mixed Indian speech. First slice: platform-neutral caption core.",
+  "version": "0.2.0",
+  "description": "Offline, private live captions for Hindi and Hinglish. Browser MVP.",
   "private": true,
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
+    "setup": "node tools/setup.mjs",
+    "start": "node tools/serve.mjs",
     "test": "node --test",
-    "demo": "node src/cli.js examples/sample-results.json --glossary examples/glossary.json --live"
+    "demo": "node src/cli.js examples/sample-results.json --glossary examples/glossary.json --live",
+    "check": "node tools/check-app.mjs",
+    "evaluate": "node tools/evaluate.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1"
   }
 }
